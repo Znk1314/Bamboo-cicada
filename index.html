@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>竹知了 · 3D 仿真</title>
+<meta name="description" content="3D 仿真中国民间玩具「竹知了」——搓动竹签,竹片高速旋转,发出夏日的蝉鸣。支持手势、鼠标、触摸、摇一摇。">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪈</text></svg>">
+</head>
+<body>
+
+<!-- 3D 渲染容器 -->
+<div id="scene-container" aria-label="3D 竹知了场景"></div>
+
+<!-- 顶部状态栏 -->
+<header id="hud-top">
+  <div id="brand"><span class="brand-icon">🪈</span><span id="brand-name">竹知了</span><span class="brand-sub">3D 仿真</span></div>
+  <div id="rpm-box">
+    <span id="rpm-label">转速</span>
+    <span id="rpm-value">0</span>
+    <span id="rpm-unit">RPM</span>
+  </div>
+  <div id="sound-state" title="声音状态">🔇</div>
+</header>
+
+<!-- 挑战玩法面板 -->
+<div id="challenge-panel">
+  <div id="challenge-tabs">
+    <button class="challenge-tab active" data-mode="sing">🎵 连鸣挑战</button>
+    <button class="challenge-tab" data-mode="spin">⚡ 极速挑战</button>
+  </div>
+  <div id="challenge-body">
+    <div id="challenge-info">
+      <div class="stat-row">
+        <span class="stat-label" id="stat-label">累计鸣响</span>
+        <span class="stat-value" id="stat-value">0.0s</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label" id="stat-streak-label">当前连鸣</span>
+        <span class="stat-value" id="stat-streak">0.0s</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">最好成绩</span>
+        <span class="stat-value best" id="stat-best">--</span>
+      </div>
+    </div>
+    <div id="challenge-actions">
+      <button id="btn-reset" title="重置本次成绩">🔄 重置</button>
+      <button id="btn-howto" title="玩法说明">❓ 玩法</button>
+    </div>
+  </div>
+</div>
+
+<!-- 玩法说明弹窗 -->
+<div id="howto-overlay" class="hidden">
+  <div id="howto-card">
+    <h2>🎵 玩法说明</h2>
+    <p><strong>竹知了</strong>是中国传统竹制玩具:一根竹签串一片薄竹片,双手搓动竹签,竹片高速旋转切割空气,发出夏日蝉鸣般的「哇呜——哇呜——」声。</p>
+    <h3>🎯 挑战目标</h3>
+    <ul>
+      <li><strong>连鸣挑战</strong>:让竹知了持续鸣叫。转速超过 900 RPM 即开始计时,累计鸣叫时间越长越好(断档重新累计,总时长取历史峰值)。</li>
+      <li><strong>极速挑战</strong>:60 秒内冲击最高转速,越接近 6000 RPM 得分越高。</li>
+    </ul>
+    <h3>🖐️ 操作方法</h3>
+    <ul>
+      <li><strong>手势</strong>:打开摄像头,伸手入画面,<em>手掌画圈/来回快速搓动</em>即可驱动竹签旋转(握拳搓动更贴近真实玩法)。</li>
+      <li><strong>鼠标</strong>:按住画面左右快速来回拖动(像搓竹签一样)。</li>
+      <li><strong>触摸</strong>:手机单指来回快速划动。</li>
+      <li><strong>摇一摇</strong>:手机开启后,摇晃手机驱动旋转。</li>
+      <li><strong>视角</strong>:右键/双指拖动旋转观察角度;滚轮/双指捏合缩放。</li>
+    </ul>
+    <button id="btn-close-howto">开始玩!</button>
+  </div>
+</div>
+
+<!-- 相机控制面板 -->
+<div id="camera-panel">
+  <button id="btn-camera" title="开启摄像头手势控制">📷 手势</button>
+  <button id="btn-shake" title="开启摇一摇控制">📳 摇一摇</button>
+  <button id="btn-mic" title="对着麦克风吹气也能驱动(趣味)">🎤 吹气</button>
+</div>
+
+<!-- 摄像头预览(小窗) -->
+<div id="camera-view" class="hidden">
+  <video id="camera-video" autoplay playsinline muted></video>
+  <canvas id="camera-canvas" class="hidden"></canvas>
+  <div id="camera-status">正在连接摄像头…</div>
+  <button id="btn-close-camera" title="关闭摄像头">✕</button>
+</div>
+
+<!-- 提示 toast -->
+<div id="toast" class="hidden"></div>
+
+<!-- 开始遮罩 -->
+<div id="start-overlay">
+  <div id="start-card">
+    <h1>🪈 竹知了 <span>3D</span></h1>
+    <p class="subtitle">搓动竹签 · 听见夏日的蝉鸣</p>
+    <div class="start-hint">🎧 建议佩戴耳机体验真实合成音效</div>
+    <button id="btn-start">进入</button>
+    <p class="tiny">浏览器需支持 WebGL 与 Web Audio</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<!--
+  离线部署:如需完全离线(内网/无外网),运行 `node setup-vendor.js`,
+  它会下载全部资源到 /vendor/ 并生成 index.offline.html(从本地加载),用法相同。
+-->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

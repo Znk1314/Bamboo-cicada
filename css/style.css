@@ -1,0 +1,297 @@
+/* ============ 竹知了 3D 仿真 - 样式 ============ */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bamboo: #c8a24a;
+  --bamboo-dark: #7a5c22;
+  --ink: #f5e9c8;
+  --panel-bg: rgba(24, 20, 10, 0.82);
+  --panel-border: rgba(200, 162, 74, 0.45);
+  --accent: #ffd166;
+  --good: #7bd88f;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #17130b;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+#scene-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+#scene-container canvas { display: block; width: 100%; height: 100%; }
+
+/* ---- 顶部 HUD ---- */
+#hud-top {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: linear-gradient(180deg, rgba(10,8,4,0.75), rgba(10,8,4,0));
+  pointer-events: none;
+}
+#brand { display: flex; align-items: baseline; gap: 6px; font-weight: 700; letter-spacing: 1px; }
+.brand-icon { font-size: 22px; }
+#brand-name { font-size: 20px; color: var(--bamboo); text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+.brand-sub { font-size: 11px; opacity: .75; border: 1px solid var(--panel-border); border-radius: 4px; padding: 1px 5px; color: var(--bamboo); }
+
+#rpm-box {
+  margin-left: auto;
+  display: flex; align-items: baseline; gap: 6px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 6px 14px;
+  backdrop-filter: blur(6px);
+  font-variant-numeric: tabular-nums;
+}
+#rpm-label { font-size: 12px; opacity: .8; }
+#rpm-value { font-size: 26px; font-weight: 800; color: var(--accent); min-width: 3.2ch; text-align: right; }
+#rpm-unit { font-size: 11px; opacity: .7; }
+
+#sound-state { font-size: 20px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
+
+/* ---- 挑战面板 ---- */
+#challenge-panel {
+  position: fixed;
+  bottom: 0; right: 0;
+  z-index: 10;
+  width: min(300px, 92vw);
+  margin: 0 12px 12px 0;
+  margin-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+#challenge-tabs { display: flex; border-bottom: 1px solid var(--panel-border); }
+.challenge-tab {
+  flex: 1;
+  background: transparent; color: var(--ink);
+  border: none; padding: 10px 6px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  opacity: .6; transition: opacity .2s, background .2s;
+}
+.challenge-tab.active { opacity: 1; background: rgba(200,162,74,.14); color: var(--accent); }
+#challenge-body { padding: 12px 14px; }
+.stat-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 4px 0;
+}
+.stat-label { font-size: 13px; opacity: .85; }
+.stat-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+.stat-value.best { color: var(--good); font-size: 17px; }
+#challenge-actions { display: flex; gap: 8px; margin-top: 10px; }
+#challenge-actions button {
+  flex: 1;
+  background: rgba(255,255,255,.08);
+  color: var(--ink);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 8px 0;
+  font-size: 13px; cursor: pointer;
+  transition: background .2s;
+}
+#challenge-actions button:hover { background: rgba(255,255,255,.16); }
+#challenge-actions button:active { transform: scale(.97); }
+
+/* ---- 相机控制面板 ---- */
+#camera-panel {
+  position: fixed;
+  left: 12px; bottom: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: auto;
+}
+#camera-panel button {
+  background: var(--panel-bg);
+  color: var(--ink);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background .2s, transform .1s;
+  min-width: 88px;
+}
+#camera-panel button:hover { background: rgba(200,162,74,.25); }
+#camera-panel button:active { transform: scale(.95); }
+#camera-panel button.active {
+  background: var(--bamboo); color: #2a2008;
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(255,209,102,.5);
+}
+
+/* ---- 摄像头预览 ---- */
+#camera-view {
+  position: fixed;
+  bottom: 120px; left: 12px;
+  z-index: 12;
+  width: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--panel-border);
+  background: #000;
+  box-shadow: 0 6px 20px rgba(0,0,0,.6);
+}
+#camera-video, #camera-canvas { width: 100%; height: 112px; object-fit: cover; display: block; }
+#camera-canvas { transform: scaleX(-1); }
+#camera-status {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; text-align: center; color: #fff;
+  background: rgba(0,0,0,.65); padding: 8px;
+}
+#camera-view.ready #camera-status { display: none; }
+#btn-close-camera {
+  position: absolute; top: 4px; right: 4px;
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.5);
+  background: rgba(0,0,0,.55); color: #fff; font-size: 12px;
+  cursor: pointer;
+}
+#camera-view.pulse { animation: camPulse 1s ease infinite; }
+@keyframes camPulse {
+  0%,100% { border-color: var(--panel-border); }
+  50% { border-color: var(--accent); box-shadow: 0 0 20px rgba(255,209,102,.6); }
+}
+
+/* ---- Toast ---- */
+#toast {
+  position: fixed;
+  top: 18%; left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--ink);
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 14px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.5);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden; text-overflow: ellipsis;
+}
+#toast.show { animation: toastIn 3s ease forwards; }
+@keyframes toastIn {
+  0% { opacity: 0; transform: translate(-50%, -12px); }
+  8% { opacity: 1; transform: translate(-50%, 0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -8px); }
+}
+
+/* ---- 开始遮罩 ---- */
+#start-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(120% 120% at 50% 20%, #2a2212 0%, #14100a 60%, #0b0906 100%);
+}
+#start-card {
+  text-align: center;
+  padding: 30px 34px;
+  border-radius: 22px;
+  border: 1px solid var(--panel-border);
+  background: rgba(20,16,8,.6);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  max-width: 92vw;
+}
+#start-card h1 { font-size: 44px; color: var(--bamboo); letter-spacing: 4px; text-shadow: 0 0 30px rgba(200,162,74,.35); }
+#start-card h1 span { font-size: 16px; vertical-align: super; color: var(--accent); letter-spacing: 0; }
+.subtitle { margin-top: 8px; font-size: 16px; opacity: .85; }
+.start-hint { margin: 18px auto 0; font-size: 13px; color: var(--accent); }
+#btn-start {
+  margin-top: 22px;
+  width: 200px;
+  padding: 14px 0;
+  font-size: 18px; font-weight: 800; letter-spacing: 8px;
+  color: #2a2008;
+  background: linear-gradient(135deg, var(--bamboo), var(--accent));
+  border: none; border-radius: 40px;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(255,209,102,.35);
+  transition: transform .15s, box-shadow .15s;
+}
+#btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(255,209,102,.5); }
+#btn-start:active { transform: scale(.96); }
+.tiny { margin-top: 14px; font-size: 11px; opacity: .5; }
+
+/* ---- 玩法弹窗 ---- */
+#howto-overlay {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.6);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+}
+#howto-overlay.hidden { display: none; }
+#howto-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  padding: 24px 26px;
+  max-width: 480px;
+  max-height: 86vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.7);
+}
+#howto-card h2 { color: var(--bamboo); margin-bottom: 12px; }
+#howto-card h3 { color: var(--accent); font-size: 15px; margin: 14px 0 6px; }
+#howto-card p, #howto-card li { font-size: 14px; line-height: 1.7; opacity: .92; }
+#howto-card ul { padding-left: 20px; margin: 4px 0; }
+#howto-card em { color: var(--accent); font-style: normal; }
+#btn-close-howto {
+  margin-top: 18px; width: 100%;
+  padding: 12px 0; font-size: 16px; font-weight: 700;
+  color: #2a2008;
+  background: linear-gradient(135deg, var(--bamboo), var(--accent));
+  border: none; border-radius: 30px; cursor: pointer;
+}
+#btn-close-howto:active { transform: scale(.97); }
+
+.hidden { display: none !important; }
+
+/* ---- 响应式 ---- */
+@media (max-width: 640px) {
+  #brand-name { font-size: 17px; }
+  #rpm-value { font-size: 22px; }
+  #challenge-panel { width: min(250px, 80vw); }
+  #camera-view { width: 120px; }
+  #camera-video, #camera-canvas { height: 90px; }
+  #camera-panel { bottom: 108px; }
+  #camera-panel button { font-size: 12px; padding: 8px 10px; min-width: 74px; }
+  #start-card h1 { font-size: 36px; }
+}
+
+@media (max-width: 380px) {
+  #challenge-panel { width: min(220px, 78vw); }
+  .stat-value { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* 触屏优化:禁用双击缩放 */
+@media (pointer: coarse) {
+  button { touch-action: manipulation; }
+}

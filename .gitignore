@@ -1,0 +1,46 @@
+# ============ 竹知了 3D 仿真 · .gitignore ============
+
+# ---- 可选离线资源与生成产物(仓库不包含;运行 setup-vendor.js 生成) ----
+/vendor/
+/index.offline.html
+
+# ---- 浏览器自动化测试残留(headless Edge profile,勿提交) ----
+.headless*/
+.headless_*/
+headless_*/
+
+# ---- 测试生成的临时截图/产物 ----
+shot*.png
+*.log
+*.tmp
+
+# ---- Node.js ----
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+
+# ---- 操作系统 ----
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---- 编辑器/IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.editorconfig
+
+# ---- 构建产物(本项目无构建,防御性保留) ----
+dist/
+build/
+out/
+*.min.js.map
+
+# ---- 其他 ----
+coverage/
+.cache/
